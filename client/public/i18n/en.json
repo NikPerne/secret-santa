@@ -45,6 +45,7 @@
     "invalid_credentials": "Wrong email or password.",
     "wrong_password": "Your current password is wrong.",
     "email_taken": "Someone already has an account with this email.",
+    "account_exists": "You already have an account with this email. Sign in instead, or ask the admin for a password link if you never set one.",
     "cannot_delete_self": "You can't delete yourself here. Use \"Delete my data\" in Settings."
   },
   "fields": {
@@ -131,8 +132,12 @@
     "joinAs": "Join as {{name}}",
     "instant": "Join instantly (dev)",
     "lateJoin": "Names are already drawn. You'll be slotted in without spoiling anyone's match.",
-    "signInFirst": "Sign in with your account to join. No account yet? Ask the admin to create one for you.",
-    "signInToJoin": "Sign in to join"
+    "signInFirst": "Already have an account? Sign in to join. New here? Create your account in a minute.",
+    "signInToJoin": "Sign in to join",
+    "createAccount": "Create an account",
+    "createTitle": "Create your account",
+    "emailHint": "You'll sign in with this email and password.",
+    "createAndJoin": "Create account and join"
   },
   "wizard": {
     "progress": "Progress",

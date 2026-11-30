@@ -45,6 +45,7 @@
     "invalid_credentials": "Napačen e-naslov ali geslo.",
     "wrong_password": "Trenutno geslo ni pravilno.",
     "email_taken": "Nekdo že ima račun s tem e-naslovom.",
+    "account_exists": "S tem e-naslovom že imaš račun. Raje se prijavi ali prosi skrbnika za povezavo za geslo, če ga še nisi nastavil/-a.",
     "cannot_delete_self": "Sebe tukaj ne moreš izbrisati. Uporabi »Izbriši moje podatke« v nastavitvah."
   },
   "fields": {
@@ -131,8 +132,12 @@
     "joinAs": "Pridruži se kot {{name}}",
     "instant": "Takojšnja pridružitev (razvoj)",
     "lateJoin": "Imena so že izžrebana. Vključen/-a boš, ne da bi komu pokvarili presenečenje.",
-    "signInFirst": "Za pridružitev se prijavi s svojim računom. Še nimaš računa? Prosi skrbnika, naj ti ga ustvari.",
-    "signInToJoin": "Prijavi se in pridruži"
+    "signInFirst": "Že imaš račun? Prijavi se in pridruži. Si tu prvič? Ustvari si račun v minuti.",
+    "signInToJoin": "Prijavi se in pridruži",
+    "createAccount": "Ustvari račun",
+    "createTitle": "Ustvari si račun",
+    "emailHint": "S tem e-naslovom in geslom se boš prijavljal/-a.",
+    "createAndJoin": "Ustvari račun in se pridruži"
   },
   "wizard": {
     "progress": "Napredek",

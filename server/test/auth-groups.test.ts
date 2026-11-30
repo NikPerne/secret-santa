@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
-import { PasswordTokenModel, UserModel } from '../src/models/index.js';
+import { GroupModel, PasswordTokenModel, UserModel } from '../src/models/index.js';
 import { devOutbox } from '../src/services/email.js';
 import { app, createGroupWith, signIn, useDatabase } from './helpers.js';
 
@@ -292,6 +292,64 @@ describe('groups', () => {
     expect((await agent.post(`/api/invites/${group.inviteCode}/join`)).body.joined).toBe(true);
     expect((await agent.post(`/api/invites/${group.inviteCode}/join`)).body.joined).toBe(false);
     expect((await request(app).get('/api/invites/nope1234')).status).toBe(404);
+  });
+
+  it('lets someone with an invite create their own account, signed in and joined', async () => {
+    const { group } = await createGroupWith(['Org']);
+    const agent = request.agent(app);
+    const res = await agent.post('/api/auth/register').send({
+      name: 'Nova',
+      email: 'Nova@Example.com',
+      password: 'correct horse',
+      inviteCode: group.inviteCode,
+    });
+    expect(res.status).toBe(201);
+    expect(res.body).toMatchObject({ groupId: group.id, user: { name: 'Nova', email: 'nova@example.com' } });
+    expect((await agent.get(`/api/groups/${group.id}`)).status).toBe(200);
+    // The password works for later sign-ins.
+    expect((await login('nova@example.com', 'correct horse')).status).toBe(200);
+  });
+
+  it('self sign-up needs a valid invite, a real password and a new email', async () => {
+    const { group } = await createGroupWith(['Org']);
+    const body = { name: 'Nova', email: 'nova@example.com', password: 'correct horse' };
+    expect((await request(app).post('/api/auth/register').send(body)).status).toBe(400);
+    expect(
+      (
+        await request(app)
+          .post('/api/auth/register')
+          .send({ ...body, inviteCode: 'nope1234' })
+      ).status,
+    ).toBe(404);
+    expect(
+      (
+        await request(app)
+          .post('/api/auth/register')
+          .send({ ...body, password: 'short', inviteCode: group.inviteCode })
+      ).status,
+    ).toBe(400);
+
+    // An admin-registered account without a password can't be claimed this way.
+    await register('Pending', 'pending@example.com');
+    const claim = await request(app)
+      .post('/api/auth/register')
+      .send({ ...body, email: 'pending@example.com', inviteCode: group.inviteCode });
+    expect(claim.status).toBe(409);
+    expect(claim.body.error.code).toBe('account_exists');
+    expect((await login('pending@example.com', 'correct horse')).status).toBe(401);
+  });
+
+  it('self sign-up is refused for a finished group, without creating the account', async () => {
+    const { group } = await createGroupWith(['Org']);
+    await GroupModel.updateOne({ _id: group.id }, { status: 'finished' });
+    const res = await request(app).post('/api/auth/register').send({
+      name: 'Late',
+      email: 'late@example.com',
+      password: 'correct horse',
+      inviteCode: group.inviteCode,
+    });
+    expect(res.body.error.code).toBe('group_finished');
+    expect(await UserModel.exists({ email: 'late@example.com' })).toBeNull();
   });
 
   it('deletes a group with its memberships', async () => {

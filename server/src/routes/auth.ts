@@ -12,7 +12,7 @@ import { PASSWORD_MAX, PASSWORD_MIN, hashPassword, verifyPassword } from '../ser
 import { sendPasswordLink } from '../services/password-links.js';
 import { serializeUser } from '../services/serializers.js';
 import { SESSION_COOKIE, hashToken, sessionCookieOptions, signSession } from '../services/tokens.js';
-import { HttpError, badRequest, forbidden } from '../utils/http-error.js';
+import { HttpError, badRequest, conflict, forbidden } from '../utils/http-error.js';
 
 export const authRouter = Router();
 
@@ -77,7 +77,10 @@ async function completeSignIn(res: Response, input: SignInInput) {
   return { user: serializeUser(user), groupId };
 }
 
-/** Email + password. Accounts are created by an admin (see routes/admin.ts). */
+/**
+ * Email + password. Accounts are created by an admin (see routes/admin.ts) or by the person
+ * themselves from a group invite link (`/register`).
+ */
 authRouter.post('/login', authLimiter, async (req, res) => {
   const body = parse(z.object({ email, password: z.string().min(1).max(PASSWORD_MAX) }), req.body);
   const user = await UserModel.findOne({ email: body.email }).select('+passwordHash');
@@ -86,6 +89,39 @@ authRouter.post('/login', authLimiter, async (req, res) => {
   if (!user || !ok) throw unauthorizedCode('invalid_credentials', 'Wrong email or password');
   res.cookie(SESSION_COOKIE, signSession(user.id, user.sessionVersion), sessionCookieOptions());
   res.json({ user: serializeUser(user) });
+});
+
+/**
+ * Self-service sign-up, allowed only with a valid group invite: creates the account with a
+ * password, signs in and joins the group in one step. An existing email (including one an admin
+ * registered that has no password yet) can't be claimed here, so nobody can take over an account.
+ */
+authRouter.post('/register', authLimiter, async (req, res) => {
+  const body = parse(
+    z.object({ name, email, password, inviteCode, language: language.optional() }),
+    req.body,
+  );
+  const group = await findGroupByInvite(body.inviteCode);
+  if (group.status === 'finished') throw conflict('group_finished', 'This group has already finished');
+  const taken = () =>
+    conflict('account_exists', 'You already have an account with this email. Sign in instead.');
+  if (await UserModel.exists({ email: body.email })) throw taken();
+
+  let user: UserDoc;
+  try {
+    user = await UserModel.create({
+      name: body.name,
+      email: body.email,
+      language: body.language ?? 'sl',
+      passwordHash: await hashPassword(body.password),
+    });
+  } catch (err) {
+    if ((err as { code?: number }).code === 11000) throw taken();
+    throw err;
+  }
+  await joinGroup(user, group);
+  res.cookie(SESSION_COOKIE, signSession(user.id, user.sessionVersion), sessionCookieOptions());
+  res.status(201).json({ user: serializeUser(user), groupId: group.id });
 });
 
 async function findPasswordToken(token: string) {

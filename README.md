@@ -22,7 +22,7 @@ Built with **Angular** (installable PWA) and **Node.js**, hosted on **Render**, 
 - **Invite by email** and a one-tap **nudge** for people who haven't unwrapped their match or filled their wishlist.
 
 ### For participants
-- **Simple accounts** — the admin registers you with a username and email; you choose your password from the emailed link and sign in with email + password. Change it any time in Settings.
+- **Simple accounts** — got an invite link? Create your own account right on the join page (name, email, password) and you're in the group. The admin can also register people by name and email; they choose their password from the emailed link. Everyone signs in with email + password and can change it any time in Settings.
 - **Animated reveal** — "unwrap" your match; reveal again any time.
 - **Wishlist with photos** — add items with a title, link, price, notes and an uploaded image (photo of the exact mug, the size label, etc.).
 - **"Please no" list** — things you don't want, sizes, favorite colors.
@@ -189,7 +189,7 @@ The algorithm lives in `server/src/services/draw.ts` (pure functions with a seed
 
 ## 🔒 Security & privacy
 
-- Accounts are created only by admins. Passwords are hashed with scrypt (salted). Setup/reset links are single-use, expire (7 days / 24 hours), are stored hashed, and only the newest link per user works.
+- Accounts are created by admins, or by the person themselves but only with a valid group invite link (there's no open sign-up). Self sign-up can't claim an email that already has an account. Passwords are hashed with scrypt (salted). Setup/reset links are single-use, expire (7 days / 24 hours), are stored hashed, and only the newest link per user works.
 - Changing or resetting a password signs out all other sessions. Login errors don't reveal whether an email has an account.
 - Each participant can only read their own match, and only their own match's wishlist.
 - Rate limiting on auth, upload and chat endpoints, `helmet`, strict CORS, Zod validation on every input.

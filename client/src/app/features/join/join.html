@@ -55,6 +55,60 @@
       >
         <mat-icon>login</mat-icon>{{ 'join.signInToJoin' | transloco }}
       </a>
+      @if (!showRegister()) {
+        <button
+          mat-stroked-button
+          class="big-button"
+          type="button"
+          (click)="showRegister.set(true)"
+        >
+          <mat-icon>person_add</mat-icon>{{ 'join.createAccount' | transloco }}
+        </button>
+      } @else {
+        <form class="stack register" (ngSubmit)="register()" #rf="ngForm">
+          <h2 class="register-title">{{ 'join.createTitle' | transloco }}</h2>
+          @if (inv.status === 'drawn') {
+            <p class="muted">{{ 'join.lateJoin' | transloco }}</p>
+          }
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'fields.name' | transloco }}</mat-label>
+            <input
+              matInput
+              name="regName"
+              autocomplete="name"
+              required
+              maxlength="60"
+              [ngModel]="name()"
+              (ngModelChange)="name.set($event)"
+            />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'fields.email' | transloco }}</mat-label>
+            <input
+              matInput
+              type="email"
+              name="regEmail"
+              autocomplete="username"
+              inputmode="email"
+              required
+              email
+              maxlength="200"
+              [ngModel]="email()"
+              (ngModelChange)="email.set($event)"
+            />
+            <mat-hint>{{ 'join.emailHint' | transloco }}</mat-hint>
+          </mat-form-field>
+          <app-password-fields (valueChange)="password.set($event)" />
+          <button
+            mat-flat-button
+            type="submit"
+            class="big-button"
+            [disabled]="rf.invalid || !password() || busy()"
+          >
+            <mat-icon>celebration</mat-icon>{{ 'join.createAndJoin' | transloco }}
+          </button>
+        </form>
+      }
       @if (instantJoin()) {
         <form class="stack" (ngSubmit)="instant()" #f="ngForm">
           <mat-form-field appearance="outline">

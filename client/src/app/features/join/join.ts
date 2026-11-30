@@ -14,6 +14,7 @@ import { NotifyService } from '../../core/notify.service';
 import { LocalDatePipe, MoneyPipe } from '../../shared/pipes';
 import { Avatar } from '../../shared/avatar';
 import { ThemeBadge } from '../../shared/theme-badge';
+import { PasswordFields } from '../auth/password-fields';
 
 @Component({
   selector: 'app-join',
@@ -30,6 +31,7 @@ import { ThemeBadge } from '../../shared/theme-badge';
     MoneyPipe,
     ThemeBadge,
     Avatar,
+    PasswordFields,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './join.html',
@@ -47,6 +49,9 @@ export class Join implements OnInit {
   protected readonly loadError = signal<string | null>(null);
   protected readonly name = signal('');
   protected readonly email = signal('');
+  /** A valid, confirmed password from the sign-up form, or '' while it isn't valid yet. */
+  protected readonly password = signal('');
+  protected readonly showRegister = signal(false);
   protected readonly busy = signal(false);
 
   async ngOnInit(): Promise<void> {
@@ -68,6 +73,19 @@ export class Join implements OnInit {
   protected async joinAsMe(): Promise<void> {
     await this.run(async () => {
       const res = await this.groups.join(this.code());
+      await this.router.navigate(['/g', res.groupId]);
+    });
+  }
+
+  /** New here: create your own account (name, email, password) and join in one step. */
+  protected async register(): Promise<void> {
+    await this.run(async () => {
+      const res = await this.auth.register({
+        name: this.name().trim(),
+        email: this.email().trim(),
+        password: this.password(),
+        inviteCode: this.code(),
+      });
       await this.router.navigate(['/g', res.groupId]);
     });
   }

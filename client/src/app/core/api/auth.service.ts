@@ -57,6 +57,23 @@ export class AuthService {
     return res.user;
   }
 
+  /** Creates your own account from a group invite: signs in and joins the group. */
+  async register(body: {
+    name: string;
+    email: string;
+    password: string;
+    inviteCode: string;
+  }): Promise<SignInResult> {
+    const res = await firstValueFrom(
+      this.http.post<SignInResult>(api('/auth/register'), {
+        ...body,
+        language: this.language.current(),
+      }),
+    );
+    await this.signedInAs(res.user);
+    return res;
+  }
+
   /** Who an emailed setup/reset link belongs to (doesn't use the link up). */
   async checkPasswordToken(token: string): Promise<PasswordTokenInfo> {
     return firstValueFrom(
